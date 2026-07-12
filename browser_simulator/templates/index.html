@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome DSA Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- LEFT PANEL: DSA VISUALIZATIONS -->
+        <aside class="dsa-sidebar">
+            <div class="header-text">
+                <h2>DSA Backend</h2>
+                <p>Live memory visualization</p>
+            </div>
+
+            <!-- TRIE AUTOCOMPLETE (NEW) -->
+            <section class="panel dsa-card" style="border: 2px solid #1a73e8;">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-network-wired"></i> Autocomplete Trie</h3>
+                    <span class="badge" style="background:#ceead6; color:#0f9d58;">Prefix Tree</span>
+                </div>
+                <div class="visualization-area" style="padding: 0; min-height: 250px;">
+                    <div id="trie-network" style="width: 100%; height: 250px;"></div>
+                </div>
+            </section>
+
+            <!-- NAVIGATION (STACKS) -->
+            <section class="panel dsa-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-layer-group"></i> Navigation (Stacks)</h3>
+                    <span class="badge">LIFO</span>
+                </div>
+                <div class="visualization-area stacks-area">
+                    <div class="stack-wrapper">
+                        <h4>Back Stack</h4>
+                        <div class="stack-container" id="back-stack-container"></div>
+                    </div>
+                    <div class="stack-wrapper">
+                        <h4>Forward Stack</h4>
+                        <div class="stack-container" id="forward-stack-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TABS (LINKED LIST) -->
+            <section class="panel dsa-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-link"></i> Open Tabs (Linked List)</h3>
+                    <span class="badge">Nodes</span>
+                </div>
+                <div class="visualization-area list-area">
+                    <div class="ll-container" id="ll-container"></div>
+                </div>
+            </section>
+
+            <!-- DOWNLOADS (QUEUE) -->
+            <section class="panel dsa-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-download"></i> Downloads (Queue)</h3>
+                    <span class="badge">FIFO</span>
+                </div>
+                <div class="visualization-area queue-area">
+                    <div class="queue-labels">
+                        <span>FRONT</span>
+                        <span>REAR</span>
+                    </div>
+                    <div class="queue-container" id="queue-container"></div>
+                </div>
+                <button id="dl-process-btn" class="btn secondary" style="width: 100%; margin-top: 10px;">Process Next Download</button>
+            </section>
+
+            <!-- HISTORY (SEARCHING) -->
+            <section class="panel dsa-card">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-magnifying-glass"></i> History Array</h3>
+                    <span class="badge">Linear Search</span>
+                </div>
+                <div class="visualization-area search-area">
+                    <div id="search-status" class="search-status">Enter a term to search</div>
+                    <div class="history-array" id="history-array"></div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- RIGHT PANEL: CHROME MOCKUP -->
+        <main class="chrome-browser">
+            <div class="chrome-window">
+                <div class="chrome-titlebar">
+                    <!-- TABS (LINKED LIST) -->
+                    <div class="chrome-tabs" id="chrome-tabs-container">
+                        <!-- Tabs rendered here -->
+                    </div>
+                    <button id="add-tab-btn" class="add-tab-btn"><i class="fa-solid fa-plus"></i></button>
+                    <div class="window-controls">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+                
+                <div class="chrome-toolbar">
+                    <button id="back-btn" class="nav-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button id="forward-btn" class="nav-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                    <button class="nav-btn"><i class="fa-solid fa-rotate-right"></i></button>
+                    
+                    <div class="address-bar" style="position: relative;">
+                        <i class="fa-solid fa-lock" style="color: #5f6368; font-size: 0.8rem;"></i>
+                        <input type="text" id="url-input" placeholder="Search Google or type a URL" autocomplete="off">
+                        <i class="fa-regular fa-star" style="color: #5f6368; font-size: 1rem; cursor: pointer;"></i>
+                        
+                        <!-- Autocomplete Dropdown -->
+                        <div id="autocomplete-suggestions" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    
+                    <button id="go-btn" class="nav-btn primary-icon" style="display:none;"><i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+                    
+                    <!-- Chrome Extensions & Profile -->
+                    <div class="chrome-extensions">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                        <div class="profile-icon">U</div>
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </div>
+                </div>
+
+                <!-- BROWSER VIEWPORT -->
+                <div class="chrome-viewport">
+                    
+                    <!-- View: Normal Webpage -->
+                    <div id="view-webpage" class="viewport-content active">
+                        <h1 id="webpage-title" style="font-size: 3rem; margin-bottom: 20px; color: #1a0dab;">Welcome</h1>
+                        <p style="color: #4d5156; margin-bottom: 40px;">This is a simulated webpage. You can trigger downloads from here.</p>
+                        
+                        <div class="download-section" style="background: #f1f3f4; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h3 style="margin-bottom: 15px;">Download Center</h3>
+                            <div style="display: flex; gap: 10px; justify-content: center;">
+                                <input type="text" id="dl-input" placeholder="Filename to download..." style="padding: 10px; border-radius: 20px; border: 1px solid #ccc; width: 200px;">
+                                <button id="dl-add-btn" class="btn primary" style="border-radius: 20px; padding: 10px 20px;">Download</button>
+                            </div>
+                        </div>
+                        
+                        <button id="open-history-btn" class="btn secondary" style="margin-top: 50px;">Open chrome://history</button>
+                    </div>
+
+                    <!-- View: History Page -->
+                    <div id="view-history" class="viewport-content" style="display: none; align-items: flex-start; justify-content: flex-start; padding: 40px; width: 100%;">
+                        <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 30px; border-bottom: 1px solid #ddd; padding-bottom: 20px;">
+                            <h2 style="color: #202124; display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-clock-rotate-left" style="color: #1a73e8;"></i> History</h2>
+                            <div style="position: relative;">
+                                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 12px; color: #5f6368;"></i>
+                                <input type="text" id="search-input" placeholder="Search history" style="padding: 10px 10px 10px 40px; border-radius: 8px; border: 1px solid #ddd; width: 300px; background: #f1f3f4; font-size: 1rem;">
+                                <button id="search-btn" class="btn primary" style="display: none;">Search</button>
+                            </div>
+                        </div>
+                        <div id="history-mock-list" style="width: 100%; display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Mock history items will be synced here -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
